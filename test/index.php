@@ -24,6 +24,13 @@ if (BurmeseBrailleMuthit::convertBurmeseToBraille('၁၉၂၀ ပြည့် 
     $error = true;
 }
 
+if (BurmeseBrailleMuthit::convertBurmeseToBraille('(အမြွှာ) [ကြွေ]?') == "⠐⠣⠣⠍⠢⠜⠭⠁⠐⠜ ⠨⠣⠱⠅⠢⠜⠨⠜⠦") {
+    echo SUCCESS_MESSAGE;
+} else {
+    echo ERROR_MESSAGE;
+    $error = true;
+}
+
 if (BurmeseBrailleMuthit::convertBurmeseToBraille("အမြွှာ") == "⠣⠍⠢⠜⠭⠁") {
     echo NORMAL_SUCCESS_MESSAGE;
 } else {

@@ -43,7 +43,15 @@ checkForNormalAndSpace($convertedTextArray[$key + 1], 'u1031'));
 
 function convertCharacterToCodeArray($alphabet)
 {
-    return explode('\\', substr(json_encode($alphabet), 1, -1));
+    $encoded = substr(json_encode($alphabet), 1, -1);
+    // JSON leaves these punctuation marks as ASCII, but the converter expects Unicode escapes.
+    return explode('\\', strtr($encoded, [
+        '?' => '\\u003f',
+        '[' => '\\u005b',
+        ']' => '\\u005d',
+        '(' => '\\u0028',
+        ')' => '\\u0029',
+    ]));
 }
 
 function getAnswer($convertedText, $answer)
