@@ -6,14 +6,21 @@ require_once  __DIR__.'/../src/helpers.php';
 
 class BurmeseBrailleMuthit
 {
-    public static function convertBurmeseToBraille(string $text)
+    public static function convertBurmeseToBraille(string $text, array $options = [])
     {
+        if (
+            isset($options['unknown']) &&
+            !in_array($options['unknown'], ['space', 'preserve', 'error'], true)
+        ) {
+            throw new \InvalidArgumentException(
+                'The "unknown" option must be one of "space", "preserve", or "error".'
+            );
+        }
+
+        $unknownPolicy = $options['unknown'] ?? 'space';
         $convertedTextArray = convertCharacterToCodeArray($text);
         $burmeseBrailleText = null;
         if (isset($convertedTextArray[0])) {
-            if (isset($convertedTextArray[1])) {
-                unset($convertedTextArray[0]);
-            }
             foreach (array_chunk($convertedTextArray, 10, true) as $convertedTextArrayChunk) {
                 foreach ($convertedTextArrayChunk as $key => $convertedText) {
                     if (checkForThWaiThoCaseOne($convertedTextArray, $convertedText, $key)) {
@@ -479,26 +486,34 @@ class BurmeseBrailleMuthit
 
                         case 'u005b':
                         case 'u005b ':
-                            $burmeseBrailleText .= getAnswer($convertedText, '⠨⠣');
+                            $burmeseBrailleText .= getAnswer($convertedText, '⠠⠶');
                             break;
 
                         case 'u005d':
                         case 'u005d ':
-                            $burmeseBrailleText .= getAnswer($convertedText, '⠨⠜');
+                            $burmeseBrailleText .= getAnswer($convertedText, '⠶⠄');
                             break;
 
                         case 'u0028':
                         case 'u0028 ':
-                            $burmeseBrailleText .= getAnswer($convertedText, '⠐⠣');
-                            break;
-
                         case 'u0029':
                         case 'u0029 ':
-                            $burmeseBrailleText .= getAnswer($convertedText, '⠐⠜');
+                            $burmeseBrailleText .= getAnswer($convertedText, '⠶');
                             break;
 
                         default:
-                            $burmeseBrailleText .= ' ';
+                            if ($unknownPolicy === 'preserve') {
+                                $codePoint = hexdec(substr(rtrim($convertedText), 1));
+                                $burmeseBrailleText .= mb_chr($codePoint, 'UTF-8');
+                            } elseif ($unknownPolicy === 'error') {
+                                $codePoint = hexdec(substr(trim($convertedText), 1));
+
+                                throw new \RangeException(
+                                    'Unsupported character U+' . strtoupper(str_pad(dechex($codePoint), 4, '0', STR_PAD_LEFT))
+                                );
+                            } else {
+                                $burmeseBrailleText .= ' ';
+                            }
                             break;
                     }
                 }

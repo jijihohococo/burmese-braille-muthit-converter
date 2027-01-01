@@ -43,12 +43,26 @@ checkForNormalAndSpace($convertedTextArray[$key + 1], 'u1031'));
 
 function convertCharacterToCodeArray($alphabet)
 {
-    return explode('\\', substr(json_encode($alphabet), 1, -1));
+    $characters = preg_split('//u', $alphabet, -1, PREG_SPLIT_NO_EMPTY);
+    $convertedTextArray = [];
+
+    foreach ($characters as $character) {
+        $convertedTextArray[] = 'u' . str_pad(
+            dechex(mb_ord($character, 'UTF-8')),
+            4,
+            '0',
+            STR_PAD_LEFT
+        );
+    }
+
+    return $convertedTextArray;
 }
 
 function getAnswer($convertedText, $answer)
 {
-    return strpos($convertedText, ' ') == true ? $answer . ' ' : $answer;
+    return strpos($convertedText, ' ') !== false
+        ? $answer . ' '
+        : $answer;
 }
 
 function checkNumbers($convertedText)
