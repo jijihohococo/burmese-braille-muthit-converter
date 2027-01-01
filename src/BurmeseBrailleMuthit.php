@@ -2,7 +2,7 @@
 
 namespace JiJiHoHoCoCo\BurmeseBrailleMuthitConverter;
 
-require_once  __DIR__.'/../src/helpers.php';
+require_once  __DIR__ . '/../src/helpers.php';
 
 class BurmeseBrailleMuthit
 {

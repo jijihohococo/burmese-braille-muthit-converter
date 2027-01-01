@@ -5,15 +5,14 @@ function checkForThWaiThoCaseOne(array $convertedTextArray, string $convertedTex
     return (checkForSingleThaWaiTho($convertedText) &&
     isset($convertedTextArray[$key + 1]) &&
     checkForNormalAndSpace($convertedTextArray[$key + 1], 'u1031')) ||
-(checkForSingleThaWaiTho($convertedText) &&
+    (checkForSingleThaWaiTho($convertedText) &&
     isset($convertedTextArray[$key + 1]) &&
     checkForComplicatedThaWaiTho($convertedTextArray[$key + 1]) &&
     isset($convertedTextArray[$key + 2]) &&
     (
         checkForNormalAndSpace($convertedTextArray[$key + 2], 'u1031') ||
-    (checkForComplicatedThaWaiTho($convertedTextArray[$key + 2]) && isset($convertedTextArray[$key + 3],$convertedTextArray) && checkForNormalAndSpace($convertedTextArray[$key + 3], 'u1031'))
+    (checkForComplicatedThaWaiTho($convertedTextArray[$key + 2]) && isset($convertedTextArray[$key + 3], $convertedTextArray) && checkForNormalAndSpace($convertedTextArray[$key + 3], 'u1031'))
     ));
-
 }
 
 function checkForThWaiThoCaseTwo(array $convertedTextArray, string $convertedText, int $key)
@@ -31,14 +30,14 @@ function checkForThWaiThoCaseTwo(array $convertedTextArray, string $convertedTex
         )
     )
     ) &&
-isset($convertedTextArray[$key - 1])) || (checkForNormalAndSpace($convertedText, 'u103d') && isset($convertedTextArray[$key + 1]) && checkForNormalAndSpace($convertedTextArray[$key + 1], 'u1031')) ||
-(checkForNormalAndSpace($convertedText, 'u103e') &&
-isset($convertedTextArray[$key - 1]) &&
-checkForNormalAndSpace($convertedTextArray[$key - 1], 'u103d')  &&
-isset($convertedTextArray[$key - 2])  &&
-checkForSingleThaWaiTho($convertedTextArray[$key - 2]) &&
-isset($convertedTextArray[$key + 1]) &&
-checkForNormalAndSpace($convertedTextArray[$key + 1], 'u1031'));
+    isset($convertedTextArray[$key - 1])) || (checkForNormalAndSpace($convertedText, 'u103d') && isset($convertedTextArray[$key + 1]) && checkForNormalAndSpace($convertedTextArray[$key + 1], 'u1031')) ||
+    (checkForNormalAndSpace($convertedText, 'u103e') &&
+    isset($convertedTextArray[$key - 1]) &&
+    checkForNormalAndSpace($convertedTextArray[$key - 1], 'u103d')  &&
+    isset($convertedTextArray[$key - 2])  &&
+    checkForSingleThaWaiTho($convertedTextArray[$key - 2]) &&
+    isset($convertedTextArray[$key + 1]) &&
+    checkForNormalAndSpace($convertedTextArray[$key + 1], 'u1031'));
 }
 
 function convertCharacterToCodeArray($alphabet)
@@ -100,5 +99,5 @@ function checkForComplicatedThaWaiTho($convertedText)
 
 function checkForNormalAndSpace($convertedText, $selectedText)
 {
-    return ($convertedText == $selectedText || $convertedText == $selectedText.' ');
+    return ($convertedText == $selectedText || $convertedText == $selectedText . ' ');
 }
