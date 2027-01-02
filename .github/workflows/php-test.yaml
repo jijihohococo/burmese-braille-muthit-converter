@@ -3,34 +3,38 @@ name: PHP Tests
 on:
   push:
     branches:
-      - '*'  # Trigger on push to any branch
+    - master
   pull_request:
     branches:
-      - '*'  # Trigger on PR to any branch
+    - master
 
 jobs:
   test:
-    runs-on: ubuntu-latest  # This sets up a job to run on the latest version of Ubuntu
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: [ 7.3, 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6 ]
 
     steps:
-      # Step 1: Checkout the repository
-      - name: Checkout code
-        uses: actions/checkout@v2
+    # 1. Checkout repository
+    - name: Checkout code
+      uses: actions/checkout@v4
 
-      # Step 2: Set up PHP
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '7.4'  # Use the PHP version required for your tests
-          extensions: mbstring, xml, curl  # Add any PHP extensions you need
+    # 2. Set up PHP
+    - name: Setup PHP ${{ matrix.php-version }}
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ matrix.php-version }}
+        extensions: mbstring, xml, curl
+        coverage: none
 
-      # Step 3: Update dependencies
-      - name: Run Composer update
-        run: |
-          curl -sS https://getcomposer.org/installer | php
-          php composer.phar update --with-all-dependencies  # Update dependencies
+    # 3. Update dependencies
+    - name: Install Composer dependencies
+      run: |
+        composer update --with-all-dependencies
 
-      # Step 4: Run your custom PHP test file
-      - name: Run custom PHP test
-        run: |
-          php test/index.php
+    # 4. Run PHP tests
+    - name: Run PHP tests
+      run: php test/index.php
